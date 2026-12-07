@@ -1,19 +1,28 @@
-// ============================================================
-// Yahan apni Supabase project ki details aur TURN server bharein.
-// Supabase Dashboard > Project Settings > API me ye milenge.
-// TURN: metered.ca (free tier) ya Twilio se milega.
-// ============================================================
 window.__WEBCAM_BRIDGE_CONFIG__ = {
   SUPABASE_URL: "https://aglziwhigwzvbhtosnpo.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_8DeE9BOMMJKeUb-I8KZZZQ_KmZLA84T",
-  // WebRTC ko alag networks (Jio 5G <-> Office Wi-Fi) ke beech
-  // connect karne ke liye STUN + TURN zaroori hai.
+
   ICE_SERVERS: [
-    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.relay.metered.ca:80" },
     {
-      urls: "turn:YOUR-TURN-HOST:80",
-      username: "YOUR-TURN-USERNAME",
-      credential: "YOUR-TURN-PASSWORD"
+      urls: "turn:global.relay.metered.ca:80",
+      username: "fd97c155cc4e83f5ea16c269",
+      credential: "tCL8iDZAOcwUiVOr"
+    },
+    {
+      urls: "turn:global.relay.metered.ca:80?transport=tcp",
+      username: "fd97c155cc4e83f5ea16c269",
+      credential: "tCL8iDZAOcwUiVOr"
+    },
+    {
+      urls: "turn:global.relay.metered.ca:443",
+      username: "fd97c155cc4e83f5ea16c269",
+      credential: "tCL8iDZAOcwUiVOr"
+    },
+    {
+      urls: "turns:global.relay.metered.ca:443?transport=tcp",
+      username: "fd97c155cc4e83f5ea16c269",
+      credential: "tCL8iDZAOcwUiVOr"
     }
   ]
 };
