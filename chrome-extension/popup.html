@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<title>Webcam Bridge</title>
+<style>
+  body { width: 300px; font-family: system-ui, sans-serif; margin: 0; background:#0f1115; color:#eee; }
+  .pad { padding: 12px; }
+  h1 { font-size: 14px; margin: 0 0 10px; color:#8ab4ff; }
+  input { width:100%; box-sizing:border-box; padding:8px; margin-bottom:8px; border-radius:6px; border:1px solid #333; background:#1a1c22; color:#fff; }
+  button { width:100%; padding:8px; border:none; border-radius:6px; background:#4f8cff; color:#fff; font-weight:600; cursor:pointer; margin-bottom:6px; }
+  button.secondary { background:#2a2d36; }
+  button.danger { background:#d9534f; }
+  #error { color:#ff8080; font-size:12px; margin-bottom:6px; }
+  .device { background:#1a1c22; border-radius:8px; padding:10px; margin-bottom:8px; }
+  .device-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .dot.online { background:#4caf50; }
+  .dot.in_use { background:#ffb300; }
+  .dot.offline { background:#666; }
+  .btn-row { display:flex; gap:6px; }
+  .btn-row button { margin:0; font-size:12px; padding:6px; }
+  #logout { font-size:11px; color:#888; background:none; text-align:right; width:auto; float:right; }
+</style>
+</head>
+<body>
+  <div class="pad">
+    <h1>📷 Webcam Bridge</h1>
+
+    <div id="login-view">
+      <div id="error"></div>
+      <input id="email" type="text" placeholder="Id (email)" />
+      <input id="password" type="password" placeholder="Password" />
+      <button id="login-btn">Login</button>
+    </div>
+
+    <div id="devices-view" style="display:none;">
+      <button id="logout">Logout</button>
+      <div id="devices-list"></div>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
