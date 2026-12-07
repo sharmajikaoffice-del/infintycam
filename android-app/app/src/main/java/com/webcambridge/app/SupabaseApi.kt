@@ -1,6 +1,8 @@
 package com.webcambridge.app
 
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -13,7 +15,7 @@ class SupabaseApi {
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    private val JSON = MediaType.parse("application/json; charset=utf-8")
+    private val JSON = "application/json; charset=utf-8".toMediaType()
 
     var accessToken: String? = null
         private set
@@ -32,17 +34,17 @@ class SupabaseApi {
             .url("${Config.SUPABASE_URL}/auth/v1/token?grant_type=password")
             .addHeader("apikey", Config.SUPABASE_ANON_KEY)
             .addHeader("Content-Type", "application/json")
-            .post(RequestBody.create(JSON, body))
+            .post(body.toRequestBody(JSON))
             .build()
 
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) = cb(false, e.message)
             override fun onResponse(call: Call, response: Response) {
-                val text = response.body()?.string() ?: ""
+                val text = response.body?.string() ?: ""
                 val json = JSONObject(text)
                 if (response.isSuccessful) {
                     accessToken = json.getString("access_token")
-                    refreshToken = json.optString("refresh_token", null)
+                    refreshToken = if (json.has("refresh_token")) json.getString("refresh_token") else null
                     userId = json.getJSONObject("user").getString("id")
                     cb(true, null)
                 } else {
@@ -61,17 +63,17 @@ class SupabaseApi {
             .url("${Config.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token")
             .addHeader("apikey", Config.SUPABASE_ANON_KEY)
             .addHeader("Content-Type", "application/json")
-            .post(RequestBody.create(JSON, body))
+            .post(body.toRequestBody(JSON))
             .build()
 
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) = cb(false, e.message)
             override fun onResponse(call: Call, response: Response) {
-                val text = response.body()?.string() ?: ""
+                val text = response.body?.string() ?: ""
                 val json = JSONObject(text)
                 if (response.isSuccessful) {
                     accessToken = json.getString("access_token")
-                    refreshToken = json.optString("refresh_token", savedRefreshToken)
+                    refreshToken = if (json.has("refresh_token")) json.getString("refresh_token") else savedRefreshToken
                     cb(true, null)
                 } else {
                     cb(false, json.optString("error_description", "Session refresh fail, dobara login karein"))
@@ -92,7 +94,7 @@ class SupabaseApi {
             .addHeader("apikey", Config.SUPABASE_ANON_KEY)
             .addHeader("Authorization", "Bearer $accessToken")
             .addHeader("Content-Type", "application/json")
-            .patch(RequestBody.create(JSON, body))
+            .patch(body.toRequestBody(JSON))
             .build()
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {}
@@ -114,13 +116,13 @@ class SupabaseApi {
             .addHeader("Authorization", "Bearer $accessToken")
             .addHeader("Content-Type", "application/json")
             .addHeader("Prefer", "resolution=merge-duplicates,return=representation")
-            .post(RequestBody.create(JSON, body))
+            .post(body.toRequestBody(JSON))
             .build()
 
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) = cb(null, e.message)
             override fun onResponse(call: Call, response: Response) {
-                val text = response.body()?.string() ?: "[]"
+                val text = response.body?.string() ?: "[]"
                 if (!response.isSuccessful) { cb(null, text); return }
                 val arr = org.json.JSONArray(text)
                 cb(if (arr.length() > 0) arr.getJSONObject(0).getString("id") else null, null)
@@ -138,7 +140,7 @@ class SupabaseApi {
             .addHeader("apikey", Config.SUPABASE_ANON_KEY)
             .addHeader("Authorization", "Bearer $accessToken")
             .addHeader("Content-Type", "application/json")
-            .patch(RequestBody.create(JSON, body))
+            .patch(body.toRequestBody(JSON))
             .build()
         client.newCall(req).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {}

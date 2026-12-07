@@ -82,7 +82,7 @@ class StreamingService : Service() {
                 .createInitializationOptions()
         )
         pcFactory = PeerConnectionFactory.builder()
-            .setVideoEncoderFactory(DefaultVideoEncoderFactory(eglBase.eglBaseContext, true, true))
+            .setVideoEncoderFactory(SoftwareVideoEncoderFactory())
             .setVideoDecoderFactory(DefaultVideoDecoderFactory(eglBase.eglBaseContext))
             .createPeerConnectionFactory()
 
@@ -139,18 +139,38 @@ class StreamingService : Service() {
         peerConnection?.addTrack(videoTrack)
     }
 
-    private fun createCameraCapturer(): VideoCapturer? {
-        val enumerator = Camera2Enumerator(applicationContext)
-        val deviceNames = enumerator.deviceNames
-        // Peechhe wala (back) camera prefer karo; na mile to front le lo
-        for (name in deviceNames) if (enumerator.isBackFacing(name)) {
-            return enumerator.createCapturer(name, null)
+private fun createCameraCapturer(): VideoCapturer? {
+    val enumerator = Camera2Enumerator(applicationContext)
+    val deviceNames = enumerator.deviceNames
+    val events = object : CameraVideoCapturer.CameraEventsHandler {
+        override fun onCameraError(error: String?) {
+            android.util.Log.e("WebcamBridge", "Camera error: $error")
         }
-        for (name in deviceNames) if (enumerator.isFrontFacing(name)) {
-            return enumerator.createCapturer(name, null)
+        override fun onCameraDisconnected() {
+            android.util.Log.e("WebcamBridge", "Camera disconnected")
         }
-        return null
+        override fun onCameraFreezed(error: String?) {
+            android.util.Log.e("WebcamBridge", "Camera freezed: $error")
+        }
+        override fun onCameraOpening(cameraName: String?) {
+            android.util.Log.i("WebcamBridge", "Camera opening: $cameraName")
+        }
+        override fun onFirstFrameAvailable() {
+            android.util.Log.i("WebcamBridge", "First camera frame captured ✅")
+        }
+        override fun onCameraClosed() {
+            android.util.Log.i("WebcamBridge", "Camera closed")
+        }
     }
+    // Peechhe wala (back) camera prefer karo; na mile to front le lo
+    for (name in deviceNames) if (enumerator.isBackFacing(name)) {
+        return enumerator.createCapturer(name, events)
+    }
+    for (name in deviceNames) if (enumerator.isFrontFacing(name)) {
+        return enumerator.createCapturer(name, events)
+    }
+    return null
+}
 
     // ---------- Signaling messages handle karna ----------
 
@@ -163,7 +183,8 @@ class StreamingService : Service() {
                 val offer = SessionDescription(SessionDescription.Type.OFFER, sdpObj.getString("sdp"))
                 peerConnection?.setRemoteDescription(SimpleSdpObserver(), offer)
                 peerConnection?.createAnswer(object : SimpleSdpObserver() {
-                    override fun onCreateSuccess(desc: SessionDescription) {
+                    override fun onCreateSuccess(desc: SessionDescription?) {
+                         if (desc == null) return
                         peerConnection?.setLocalDescription(SimpleSdpObserver(), desc)
                         signaling?.send(JSONObject().apply {
                             put("type", "answer"); put("from", "phone")
